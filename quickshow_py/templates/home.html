@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if hero and not q and not genre %}
+<section class="hero" style="background-image: linear-gradient(90deg,#1b1224 25%,#1b122499), url('{{ hero.backdrop_url|default:hero.poster_url }}')">
+  <p class="muted">Now showing</p>
+  <h1>{{ hero.title }}</h1>
+  <p class="hero-text">{{ hero.overview }}</p>
+  <a class="btn" href="{% url 'movie_detail' hero.pk %}">Book tickets</a>
+</section>
+{% endif %}
+
+<div class="toolbar">
+  <h2>Movies in theatres</h2>
+  <form class="search-form" method="get">
+    {% if genre %}<input type="hidden" name="genre" value="{{ genre }}">{% endif %}
+    <input class="input search" name="q" placeholder="Search by title" value="{{ q }}">
+  </form>
+</div>
+
+<div class="chips">
+  <a class="chip {% if not genre %}active{% endif %}" href="{% url 'home' %}{% if q %}?q={{ q|urlencode }}{% endif %}">All</a>
+  {% for g in genres %}
+    <a class="chip {% if g == genre %}active{% endif %}" href="?genre={{ g|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ g }}</a>
+  {% endfor %}
+</div>
+
+{% if movies %}
+<div class="grid">
+  {% for m in movies %}
+  <a href="{% url 'movie_detail' m.pk %}" class="movie-card">
+    <img src="{{ m.poster_url }}" alt="{{ m.title }} poster" loading="lazy">
+    <div class="movie-card-body">
+      <h3>{{ m.title }}</h3>
+      <p class="muted">{{ m.genre_list|slice:":2"|join:", " }} · {{ m.runtime_text }}</p>
+      <span class="rating">★ {{ m.rating }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="center muted">No movies found. Try a different search or genre.</p>
+{% endif %}
+{% endblock %}

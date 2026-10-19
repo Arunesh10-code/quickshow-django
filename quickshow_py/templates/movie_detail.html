@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.title }} - QuickShow{% endblock %}
+{% block content %}
+<section class="details">
+  <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+  <div>
+    <p class="muted">{{ movie.language }}</p>
+    <h1>{{ movie.title }}</h1>
+    <p class="rating">★ {{ movie.rating }} rating</p>
+    <p class="hero-text">{{ movie.overview }}</p>
+    <p class="muted">{{ movie.runtime_text }} · {{ movie.genre_list|join:", " }}{% if movie.release_date %} · {{ movie.release_date|date:"Y" }}{% endif %}</p>
+  </div>
+</section>
+
+<h2>Pick a show</h2>
+{% for day, shows in days %}
+  <h3 class="day-title">{{ day|date:"l, j F" }}</h3>
+  <div class="times">
+    {% for s in shows %}
+      <a class="time" href="{% url 'seat_select' s.pk %}">
+        <strong>{{ s.show_time|time:"g:i A" }}</strong>
+        <span class="muted">₹{{ s.price }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="muted">No upcoming shows for this movie yet.</p>
+{% endfor %}
+{% endblock %}

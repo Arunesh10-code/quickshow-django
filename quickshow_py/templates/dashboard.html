@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - QuickShow{% endblock %}
+{% block content %}
+<h1>Admin dashboard</h1>
+<p class="muted">Add movies, shows and edit bookings in <a class="link" href="{% url 'admin:index' %}">Manage data</a>.</p>
+
+<div class="stats" style="margin-top:1.25rem">
+  {% for label, value in stats %}
+    <div class="card stat"><span class="muted">{{ label }}</span><strong>{{ value }}</strong></div>
+  {% endfor %}
+</div>
+
+<h2>Recent paid bookings</h2>
+{% if recent %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>User</th><th>Movie</th><th>Show</th><th>Seats</th><th>Amount</th></tr></thead>
+    <tbody>
+      {% for b in recent %}
+      <tr>
+        <td>{{ b.user.username }}</td>
+        <td>{{ b.show.movie.title }}</td>
+        <td>{{ b.show.show_time|date:"D, j M" }}, {{ b.show.show_time|time:"g:i A" }}</td>
+        <td>{{ b.seat_list|join:", " }}</td>
+        <td>₹{{ b.amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">No paid bookings yet.</p>
+{% endif %}
+{% endblock %}

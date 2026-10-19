@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Confirm and pay - QuickShow{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Confirm and pay</h1>
+  {% if booking.is_paid %}
+    <p>This booking is already paid.</p>
+  {% else %}
+    <p class="muted">Your seats are held for <span class="countdown" data-seconds="{{ booking.seconds_left }}"></span>. After that they go back on sale.</p>
+  {% endif %}
+
+  <div class="ticket">
+    <img src="{{ booking.show.movie.poster_url }}" alt="">
+    <div class="ticket-info">
+      <h3>{{ booking.show.movie.title }}</h3>
+      <p class="muted">{{ booking.show.show_time|date:"D, j M" }}, {{ booking.show.show_time|time:"g:i A" }}</p>
+      <p>Seats: <strong>{{ booking.seat_list|join:", " }}</strong></p>
+    </div>
+    <div class="ticket-stub">
+      <span class="muted">Total</span>
+      <strong>₹{{ booking.amount }}</strong>
+    </div>
+  </div>
+
+  <p class="note">Demo payment: no real money is charged. Connect Razorpay or Stripe in <code>views.py</code> for real payments.</p>
+  {% if not booking.is_paid %}
+  <form method="post" class="row">
+    {% csrf_token %}
+    <button class="btn" name="action" value="pay">Pay ₹{{ booking.amount }}</button>
+    <button class="btn ghost" name="action" value="cancel">Change seats</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'countdown.js' %}"></script>{% endblock %}

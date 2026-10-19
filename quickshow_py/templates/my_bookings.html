@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My bookings - QuickShow{% endblock %}
+{% block content %}
+<h1>My bookings</h1>
+{% for b in bookings %}
+  {% if forloop.first %}<div class="stack">{% endif %}
+  <div class="ticket">
+    <img src="{{ b.show.movie.poster_url }}" alt="">
+    <div class="ticket-info">
+      <h3>{{ b.show.movie.title }}</h3>
+      <p class="muted">{{ b.show.show_time|date:"D, j M" }}, {{ b.show.show_time|time:"g:i A" }}</p>
+      <p>Seats: <strong>{{ b.seat_list|join:", " }}</strong></p>
+    </div>
+    <div class="ticket-stub">
+      <strong>₹{{ b.amount }}</strong>
+      {% if b.is_paid %}
+        <span class="badge ok">Paid</span>
+      {% else %}
+        <span class="badge wait">Pay in <span class="countdown" data-seconds="{{ b.seconds_left }}"></span></span>
+        <a class="btn sm" href="{% url 'checkout' b.pk %}">Pay now</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if forloop.last %}</div>{% endif %}
+{% empty %}
+  <p class="muted">You have no bookings yet. <a class="link" href="{% url 'home' %}">Browse movies</a></p>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'countdown.js' %}"></script>{% endblock %}

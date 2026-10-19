@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Select seats - {{ show.movie.title }}{% endblock %}
+{% block content %}
+<h1>{{ show.movie.title }}</h1>
+<p class="muted">{{ show.show_time|date:"D, j M" }}, {{ show.show_time|time:"g:i A" }} · ₹{{ show.price }} per seat</p>
+
+<div class="screen"><span>Screen this way</span></div>
+
+<div class="seat-map" data-max="{{ max_seats }}" data-price="{{ show.price }}">
+  {% for row in rows %}
+  <div class="seat-row">
+    <span class="row-label">{{ row.label }}</span>
+    {% for seat in row.seats %}
+      <button type="button" data-seat="{{ seat.id }}"
+              class="seat{% if seat.taken %} taken{% endif %}{% if seat.col == 5 %} aisle{% endif %}"
+              aria-label="Seat {{ seat.id }}{% if seat.taken %}, taken{% endif %}"
+              {% if seat.taken %}disabled{% endif %}>{{ seat.col }}</button>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="legend">
+  <span><i class="seat sm"></i> Available</span>
+  <span><i class="seat sm on"></i> Your pick</span>
+  <span><i class="seat sm taken"></i> Taken</span>
+</div>
+
+<form method="post" class="summary">
+  {% csrf_token %}
+  <input type="hidden" name="seats" id="seats-input">
+  <div>
+    <strong id="picked">No seats selected</strong>
+    <p class="muted" id="total">Total ₹0</p>
+  </div>
+  <button class="btn" id="continue" disabled>Continue to payment</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'seats.js' %}"></script>{% endblock %}
